@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navigation from './components/Navigation';
 import HomeNew from './components/HomeNew';
@@ -9,6 +10,7 @@ import NewDashboard from './components/NewDashboard';
 import ReportIssue from './components/ReportIssue';
 import IssueDetail from './components/IssueDetail';
 import AdminDashboard from './components/AdminDashboard';
+import { AnimatePresence, motion } from 'framer-motion';
 import './App.css';
 
 // Component to conditionally show navigation
@@ -23,53 +25,103 @@ const ConditionalNavigation = () => {
   return shouldHideNav ? null : <Navigation />;
 };
 
+// Page transition wrapper
+const PageTransition = ({ children }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{
+        duration: 0.3,
+        ease: "easeInOut"
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <div className="App">
-          <ConditionalNavigation />
-          <Routes>
-            <Route path="/" element={<HomeNew />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route 
-              path="/dashboard" 
-              element={
-                <ProtectedRoute>
-                  <NewDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/admin" 
-              element={
-                <ProtectedRoute adminOnly={true}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/report/new" 
-              element={
-                <ProtectedRoute>
-                  <ReportIssue />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/issue/:id" 
-              element={
-                <ProtectedRoute>
-                  <IssueDetail />
-                </ProtectedRoute>
-              } 
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-      </Router>
-    </AuthProvider>
+    <ThemeProvider defaultTheme="system" storageKey="fixmycity-theme">
+      <AuthProvider>
+        <Router>
+          <div className="App min-h-screen bg-background text-foreground antialiased">
+            <ConditionalNavigation />
+            <AnimatePresence mode="wait">
+              <Routes>
+                <Route 
+                  path="/" 
+                  element={
+                    <PageTransition>
+                      <HomeNew />
+                    </PageTransition>
+                  } 
+                />
+                <Route 
+                  path="/login" 
+                  element={
+                    <PageTransition>
+                      <Login />
+                    </PageTransition>
+                  } 
+                />
+                <Route 
+                  path="/signup" 
+                  element={
+                    <PageTransition>
+                      <Signup />
+                    </PageTransition>
+                  } 
+                />
+                <Route 
+                  path="/dashboard" 
+                  element={
+                    <ProtectedRoute>
+                      <PageTransition>
+                        <NewDashboard />
+                      </PageTransition>
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/admin" 
+                  element={
+                    <ProtectedRoute adminOnly={true}>
+                      <PageTransition>
+                        <AdminDashboard />
+                      </PageTransition>
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/report/new" 
+                  element={
+                    <ProtectedRoute>
+                      <PageTransition>
+                        <ReportIssue />
+                      </PageTransition>
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/issue/:id" 
+                  element={
+                    <ProtectedRoute>
+                      <PageTransition>
+                        <IssueDetail />
+                      </PageTransition>
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </AnimatePresence>
+          </div>
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
