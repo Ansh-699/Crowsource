@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../utils/api';
@@ -64,10 +64,14 @@ const AdminDashboard = () => {
   }, [user, navigate]);
 
   // Fetch all issues
-  const fetchIssues = async () => {
+  const fetchIssues = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await api.get('/issues', { params: filters });
+      // Avoid sending empty string params
+      const params = Object.fromEntries(
+        Object.entries(filters).filter(([, v]) => v && String(v).trim() !== '')
+      );
+      const response = await api.get('/issues', { params });
       const issuesData = response.data.data;
       setIssues(issuesData);
       
@@ -86,11 +90,11 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     fetchIssues();
-  }, [filters]);
+  }, [fetchIssues]);
 
   const handleIssueClick = (issue) => {
     navigate(`/issue/${issue._id}`);
@@ -467,14 +471,14 @@ const AdminDashboard = () => {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Status</label>
                   <Select
-                    value={filters.status}
-                    onValueChange={(value) => setFilters({ ...filters, status: value })}
+                    value={filters.status || 'all'}
+                    onValueChange={(value) => setFilters({ ...filters, status: value === 'all' ? '' : value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="All Statuses" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Statuses</SelectItem>
+                      <SelectItem value="all">All Statuses</SelectItem>
                       {statuses.map(status => (
                         <SelectItem key={status} value={status} className="capitalize">
                           {status}
@@ -487,14 +491,14 @@ const AdminDashboard = () => {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Category</label>
                   <Select
-                    value={filters.category}
-                    onValueChange={(value) => setFilters({ ...filters, category: value })}
+                    value={filters.category || 'all'}
+                    onValueChange={(value) => setFilters({ ...filters, category: value === 'all' ? '' : value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="All Categories" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Categories</SelectItem>
+                      <SelectItem value="all">All Categories</SelectItem>
                       {categories.map(category => (
                         <SelectItem key={category} value={category} className="capitalize">
                           {category}

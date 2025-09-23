@@ -76,68 +76,66 @@ const ReportIssue = () => {
             longitude
           }));
         },
-        (error) => {
-          setError('Unable to get your location. Please select manually on the map.');
-        }
-      );
-    } else {
-      setError('Geolocation is not supported by this browser.');
-    }
-  };
-
-  const handleLocationSelect = (location) => {
-    setSelectedLocation(location);
-    setFormData(prev => ({
-      ...prev,
-      latitude: location.lat,
-      longitude: location.lng
-    }));
-  };
-
-  const handleFileSelect = (event) => {
-    const files = Array.from(event.target.files);
-    if (files.length + selectedFiles.length > 5) {
-      setError('Maximum 5 photos allowed');
-      return;
-    }
-    
-    const validFiles = files.filter(file => {
-      if (file.size > 5 * 1024 * 1024) {
-        setError('File size should be less than 5MB');
-        return false;
+          
+        );
+      } else {
+        setError('Geolocation is not supported by this browser.');
       }
-      return file.type.startsWith('image/');
-    });
-    
-    setSelectedFiles(prev => [...prev, ...validFiles]);
-  };
+    };
 
-  const removeFile = (index) => {
-    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
-  };
+    const handleLocationSelect = (location) => {
+      setSelectedLocation(location);
+      setFormData(prev => ({
+        ...prev,
+        latitude: location.lat,
+        longitude: location.lng
+      }));
+    };
 
-  const handleSubmit = async () => {
-    setLoading(true);
-    setError('');
-
-    try {
-      const formDataToSend = new FormData();
-      formDataToSend.append('title', formData.title);
-      formDataToSend.append('description', formData.description);
-      formDataToSend.append('category', formData.category);
-      formDataToSend.append('latitude', formData.latitude);
-      formDataToSend.append('longitude', formData.longitude);
-      formDataToSend.append('address', formData.address);
+    const handleFileSelect = (event) => {
+      const files = Array.from(event.target.files);
+      if (files.length + selectedFiles.length > 5) {
+        setError('Maximum 5 photos allowed');
+        return;
+      }
       
-      selectedFiles.forEach((file, index) => {
-        formDataToSend.append('images', file);
+      const validFiles = files.filter(file => {
+        if (file.size > 5 * 1024 * 1024) {
+          setError('File size should be less than 5MB');
+          return false;
+        }
+        return file.type.startsWith('image/');
       });
+      
+      setSelectedFiles(prev => [...prev, ...validFiles]);
+    };
 
-      const response = await api.post('/issues', formDataToSend, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+    const removeFile = (index) => {
+      setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+    };
+
+    const handleSubmit = async () => {
+      setLoading(true);
+      setError('');
+
+      try {
+        const formDataToSend = new FormData();
+        formDataToSend.append('title', formData.title);
+        formDataToSend.append('description', formData.description);
+        formDataToSend.append('category', formData.category);
+        formDataToSend.append('latitude', formData.latitude);
+        formDataToSend.append('longitude', formData.longitude);
+        formDataToSend.append('address', formData.address);
+        
+        selectedFiles.forEach((file) => {
+          formDataToSend.append('photos', file);
+        });
+
+        await api.post('/issues', formDataToSend, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        });
 
       navigate('/dashboard', { 
         state: { 
