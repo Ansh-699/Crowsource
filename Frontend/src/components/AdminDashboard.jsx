@@ -1,8 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../utils/api';
 import Map from './Map';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { 
   Filter, 
   MapPin, 
@@ -14,8 +20,18 @@ import {
   AlertCircle,
   BarChart3,
   Download,
-  Eye
+  Eye,
+  Search,
+  Settings,
+  Shield,
+  Loader2,
+  Activity,
+  Grid3X3,
+  Map as MapIcon,
+  List,
+  FileText
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -48,10 +64,14 @@ const AdminDashboard = () => {
   }, [user, navigate]);
 
   // Fetch all issues
-  const fetchIssues = async () => {
+  const fetchIssues = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await api.get('/issues', { params: filters });
+      // Avoid sending empty string params
+      const params = Object.fromEntries(
+        Object.entries(filters).filter(([, v]) => v && String(v).trim() !== '')
+      );
+      const response = await api.get('/issues', { params });
       const issuesData = response.data.data;
       setIssues(issuesData);
       
@@ -70,11 +90,11 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     fetchIssues();
-  }, [filters]);
+  }, [fetchIssues]);
 
   const handleIssueClick = (issue) => {
     navigate(`/issue/${issue._id}`);
@@ -114,10 +134,10 @@ const AdminDashboard = () => {
   };
 
   const StatusBadge = ({ status }) => {
-    const colors = {
-      open: 'bg-red-100 text-red-800',
-      'in-progress': 'bg-amber-100 text-amber-800',
-      resolved: 'bg-green-100 text-green-800'
+    const variants = {
+      open: 'destructive',
+      'in-progress': 'default',
+      resolved: 'secondary'
     };
 
     const icons = {
@@ -127,105 +147,135 @@ const AdminDashboard = () => {
     };
 
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1 ${colors[status]}`}>
+      <Badge variant={variants[status]} className="flex items-center space-x-1">
         {icons[status]}
         <span className="capitalize">{status}</span>
-      </span>
+      </Badge>
     );
   };
 
   const IssueTable = () => (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Issue
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Category
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Reporter
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Created
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Upvotes
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {issues.map((issue) => (
-              <tr key={issue._id} className="hover:bg-gray-50">
-                <td className="px-6 py-4">
-                  <div>
-                    <div className="text-sm font-medium text-gray-900">{issue.title}</div>
-                    <div className="text-sm text-gray-500 truncate max-w-xs">
-                      {issue.description}
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-900 capitalize">
-                  {issue.category}
-                </td>
-                <td className="px-6 py-4">
-                  <StatusBadge status={issue.status} />
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-900">
-                  {issue.reporter.name}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-900">
-                  {new Date(issue.createdAt).toLocaleDateString()}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-900">
-                  <div className="flex items-center space-x-1">
-                    <TrendingUp className="w-4 h-4 text-blue-600" />
-                    <span>{issue.upvoteCount}</span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-sm font-medium space-x-2">
-                  <button
-                    onClick={() => handleIssueClick(issue)}
-                    className="text-blue-600 hover:text-blue-900"
-                  >
-                    <Eye className="w-4 h-4" />
-                  </button>
-                  {issue.status !== 'resolved' && (
-                    <select
-                      value={issue.status}
-                      onChange={(e) => handleStatusUpdate(issue._id, e.target.value)}
-                      className="text-xs border border-gray-300 rounded px-2 py-1"
-                    >
-                      <option value="open">Open</option>
-                      <option value="in-progress">In Progress</option>
-                      <option value="resolved">Resolved</option>
-                    </select>
-                  )}
-                </td>
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center space-x-2">
+          <List className="w-5 h-5" />
+          <span>All Issues</span>
+        </CardTitle>
+        <CardDescription>
+          Comprehensive list of all reported civic issues
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b">
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">
+                  Issue
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">
+                  Category
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">
+                  Status
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">
+                  Reporter
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">
+                  Created
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">
+                  Upvotes
+                </th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">
+                  Actions
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+            </thead>
+            <tbody>
+              {issues.map((issue, index) => (
+                <motion.tr 
+                  key={issue._id} 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="border-b hover:bg-muted/50 transition-colors"
+                >
+                  <td className="py-4 px-4">
+                    <div className="space-y-1">
+                      <div className="font-medium">{issue.title}</div>
+                      <div className="text-sm text-muted-foreground truncate max-w-xs">
+                        {issue.description}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-4 px-4">
+                    <Badge variant="outline" className="capitalize">
+                      {issue.category}
+                    </Badge>
+                  </td>
+                  <td className="py-4 px-4">
+                    <StatusBadge status={issue.status} />
+                  </td>
+                  <td className="py-4 px-4 text-sm">
+                    {issue.reporter.name}
+                  </td>
+                  <td className="py-4 px-4 text-sm">
+                    {new Date(issue.createdAt).toLocaleDateString()}
+                  </td>
+                  <td className="py-4 px-4">
+                    <div className="flex items-center space-x-1">
+                      <TrendingUp className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-medium">{issue.upvoteCount}</span>
+                    </div>
+                  </td>
+                  <td className="py-4 px-4">
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleIssueClick(issue)}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      {issue.status !== 'resolved' && (
+                        <Select
+                          value={issue.status}
+                          onValueChange={(value) => handleStatusUpdate(issue._id, value)}
+                        >
+                          <SelectTrigger className="w-32 h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="open">Open</SelectItem>
+                            <SelectItem value="in-progress">In Progress</SelectItem>
+                            <SelectItem value="resolved">Resolved</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  </td>
+                </motion.tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
   );
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="text-gray-600 mt-4">Loading admin dashboard...</p>
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center space-y-4"
+        >
+          <Loader2 className="w-12 h-12 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">Loading admin dashboard...</p>
+        </motion.div>
       </div>
     );
   }
@@ -235,214 +285,379 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="min-h-screen bg-background"
+    >
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-              <p className="text-gray-600">Manage civic issues and monitor progress</p>
+      <div className="border-b bg-card">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex justify-between items-start">
+            <div className="space-y-1">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Shield className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold">FixMyCity Admin</h1>
+                  <p className="text-muted-foreground">Monitor and manage civic issues across the platform</p>
+                </div>
+              </div>
             </div>
             
-            <button
+            <Button
               onClick={exportData}
-              className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
+              className="bg-gradient-to-r from-green-600 to-green-700"
             >
-              <Download className="w-4 h-4" />
-              <span>Export Data</span>
-            </button>
+              <Download className="w-4 h-4 mr-2" />
+              Export Data
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
-            {error}
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mb-6"
+            >
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <div className="bg-white p-6 rounded-lg border border-gray-200">
-            <div className="flex items-center">
-              <BarChart3 className="w-8 h-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-2xl font-semibold text-gray-900">{stats.total}</p>
-                <p className="text-gray-600">Total Issues</p>
-              </div>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <Card className="relative overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Issues</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-2">
+                  <BarChart3 className="w-6 h-6 text-primary" />
+                  <div>
+                    <p className="text-3xl font-bold">{stats.total}</p>
+                    <p className="text-sm text-muted-foreground">All time</p>
+                  </div>
+                </div>
+              </CardContent>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full" />
+            </Card>
+          </motion.div>
           
-          <div className="bg-white p-6 rounded-lg border border-gray-200">
-            <div className="flex items-center">
-              <AlertCircle className="w-8 h-8 text-red-600" />
-              <div className="ml-4">
-                <p className="text-2xl font-semibold text-gray-900">{stats.open}</p>
-                <p className="text-gray-600">Open Issues</p>
-              </div>
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Card className="relative overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Open Issues</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-2">
+                  <AlertCircle className="w-6 h-6 text-destructive" />
+                  <div>
+                    <p className="text-3xl font-bold">{stats.open}</p>
+                    <p className="text-sm text-muted-foreground">Needs attention</p>
+                  </div>
+                </div>
+              </CardContent>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-destructive/10 to-transparent rounded-bl-full" />
+            </Card>
+          </motion.div>
           
-          <div className="bg-white p-6 rounded-lg border border-gray-200">
-            <div className="flex items-center">
-              <Clock className="w-8 h-8 text-amber-600" />
-              <div className="ml-4">
-                <p className="text-2xl font-semibold text-gray-900">{stats.inProgress}</p>
-                <p className="text-gray-600">In Progress</p>
-              </div>
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="relative overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">In Progress</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-2">
+                  <Clock className="w-6 h-6 text-yellow-600" />
+                  <div>
+                    <p className="text-3xl font-bold">{stats.inProgress}</p>
+                    <p className="text-sm text-muted-foreground">Being worked on</p>
+                  </div>
+                </div>
+              </CardContent>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-yellow-100 to-transparent rounded-bl-full" />
+            </Card>
+          </motion.div>
           
-          <div className="bg-white p-6 rounded-lg border border-gray-200">
-            <div className="flex items-center">
-              <CheckCircle className="w-8 h-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-2xl font-semibold text-gray-900">{stats.resolved}</p>
-                <p className="text-gray-600">Resolved</p>
-              </div>
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <Card className="relative overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Resolved</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-2">
+                  <CheckCircle className="w-6 h-6 text-green-600" />
+                  <div>
+                    <p className="text-3xl font-bold">{stats.resolved}</p>
+                    <p className="text-sm text-muted-foreground">Completed</p>
+                  </div>
+                </div>
+              </CardContent>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-green-100 to-transparent rounded-bl-full" />
+            </Card>
+          </motion.div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex space-x-1 mb-6 bg-gray-100 p-1 rounded-lg">
-          <button
+        <div className="flex space-x-1 mb-6 bg-muted p-1 rounded-lg">
+          <Button
+            variant={activeTab === 'overview' ? "default" : "ghost"}
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 rounded-md flex-1 text-sm font-medium transition-colors ${
-              activeTab === 'overview'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
+            className="flex-1"
           >
+            <Grid3X3 className="w-4 h-4 mr-2" />
             Overview
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={activeTab === 'map' ? "default" : "ghost"}
             onClick={() => setActiveTab('map')}
-            className={`px-4 py-2 rounded-md flex-1 text-sm font-medium transition-colors ${
-              activeTab === 'map'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
+            className="flex-1"
           >
+            <MapIcon className="w-4 h-4 mr-2" />
             Map View
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={activeTab === 'table' ? "default" : "ghost"}
             onClick={() => setActiveTab('table')}
-            className={`px-4 py-2 rounded-md flex-1 text-sm font-medium transition-colors ${
-              activeTab === 'table'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
+            className="flex-1"
           >
+            <List className="w-4 h-4 mr-2" />
             Issue List
-          </button>
+          </Button>
         </div>
 
         {/* Filters */}
-        <div className="bg-white p-4 rounded-lg border border-gray-200 mb-6">
-          <div className="flex items-center space-x-4">
-            <Filter className="w-5 h-5 text-gray-400" />
-            <div className="flex space-x-4 flex-1 flex-wrap">
-              <select
-                value={filters.status}
-                onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                className="border border-gray-300 rounded-md px-3 py-2 bg-white"
-              >
-                <option value="">All Statuses</option>
-                {statuses.map(status => (
-                  <option key={status} value={status}>{status}</option>
-                ))}
-              </select>
-              
-              <select
-                value={filters.category}
-                onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-                className="border border-gray-300 rounded-md px-3 py-2 bg-white"
-              >
-                <option value="">All Categories</option>
-                {categories.map(category => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+        >
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Filter className="w-5 h-5" />
+                <span>Filters</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Status</label>
+                  <Select
+                    value={filters.status || 'all'}
+                    onValueChange={(value) => setFilters({ ...filters, status: value === 'all' ? '' : value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="All Statuses" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      {statuses.map(status => (
+                        <SelectItem key={status} value={status} className="capitalize">
+                          {status}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Category</label>
+                  <Select
+                    value={filters.category || 'all'}
+                    onValueChange={(value) => setFilters({ ...filters, category: value === 'all' ? '' : value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="All Categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {categories.map(category => (
+                        <SelectItem key={category} value={category} className="capitalize">
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-              <input
-                type="date"
-                value={filters.startDate}
-                onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                className="border border-gray-300 rounded-md px-3 py-2 bg-white"
-                placeholder="Start Date"
-              />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Start Date</label>
+                  <Input
+                    type="date"
+                    value={filters.startDate}
+                    onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+                  />
+                </div>
 
-              <input
-                type="date"
-                value={filters.endDate}
-                onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                className="border border-gray-300 rounded-md px-3 py-2 bg-white"
-                placeholder="End Date"
-              />
-            </div>
-          </div>
-        </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">End Date</label>
+                  <Input
+                    type="date"
+                    value={filters.endDate}
+                    onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Content based on active tab */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Issues</h3>
-              <div className="space-y-3">
-                {issues.slice(0, 5).map(issue => (
-                  <div key={issue._id} className="flex items-center justify-between p-3 border border-gray-100 rounded-lg">
-                    <div className="flex-1">
-                      <h4 className="font-medium text-gray-900">{issue.title}</h4>
-                      <p className="text-sm text-gray-600">{issue.category} • {issue.reporter.name}</p>
-                    </div>
-                    <StatusBadge status={issue.status} />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Category Distribution</h3>
-              <div className="space-y-3">
-                {categories.map(category => {
-                  const count = issues.filter(i => i.category === category).length;
-                  const percentage = stats.total > 0 ? (count / stats.total) * 100 : 0;
-                  return (
-                    <div key={category} className="flex items-center justify-between">
-                      <span className="capitalize text-sm text-gray-600">{category}</span>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-16 bg-gray-200 rounded-full h-2">
-                          <div 
-                            className="bg-blue-600 h-2 rounded-full" 
-                            style={{ width: `${percentage}%` }}
-                          ></div>
-                        </div>
-                        <span className="text-sm font-medium text-gray-900">{count}</span>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Activity className="w-5 h-5" />
+                  <span>Recent Issues</span>
+                </CardTitle>
+                <CardDescription>
+                  Latest reported civic issues
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {issues.slice(0, 5).map((issue, index) => (
+                    <motion.div 
+                      key={issue._id} 
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                      onClick={() => handleIssueClick(issue)}
+                    >
+                      <div className="flex-1 space-y-1">
+                        <h4 className="font-medium">{issue.title}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {issue.category} • {issue.reporter.name}
+                        </p>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+                      <StatusBadge status={issue.status} />
+                    </motion.div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <BarChart3 className="w-5 h-5" />
+                  <span>Category Distribution</span>
+                </CardTitle>
+                <CardDescription>
+                  Issues breakdown by category
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {categories.map((category, index) => {
+                    const count = issues.filter(i => i.category === category).length;
+                    const percentage = stats.total > 0 ? (count / stats.total) * 100 : 0;
+                    return (
+                      <motion.div 
+                        key={category}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 * index }}
+                        className="flex items-center justify-between"
+                      >
+                        <span className="capitalize text-sm font-medium">{category}</span>
+                        <div className="flex items-center space-x-3">
+                          <div className="w-20 bg-muted rounded-full h-2">
+                            <motion.div 
+                              initial={{ width: 0 }}
+                              animate={{ width: `${percentage}%` }}
+                              transition={{ delay: 0.5 + (0.1 * index), duration: 0.8 }}
+                              className="bg-gradient-to-r from-primary to-blue-600 h-2 rounded-full" 
+                            />
+                          </div>
+                          <Badge variant="secondary" className="min-w-[2rem] justify-center">
+                            {count}
+                          </Badge>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         )}
 
         {activeTab === 'map' && (
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
-            <Map
-              issues={issues}
-              onIssueClick={handleIssueClick}
-              height="600px"
-            />
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <MapIcon className="w-5 h-5" />
+                  <span>Issues Map</span>
+                </CardTitle>
+                <CardDescription>
+                  Geographic distribution of all civic issues
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="rounded-lg overflow-hidden border">
+                  <Map
+                    issues={issues}
+                    onIssueClick={handleIssueClick}
+                    height="600px"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         )}
 
-        {activeTab === 'table' && <IssueTable />}
+        {activeTab === 'table' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <IssueTable />
+          </motion.div>
+        )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

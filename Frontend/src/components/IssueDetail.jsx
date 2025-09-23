@@ -3,6 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../utils/api';
 import Map from './Map';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { 
   ArrowLeft, 
   MapPin, 
@@ -12,8 +16,16 @@ import {
   Edit3, 
   CheckCircle,
   Clock,
-  AlertCircle
+  AlertCircle,
+  Heart,
+  ThumbsUp,
+  Settings,
+  Camera,
+  Globe,
+  Share2,
+  Loader2
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const IssueDetail = () => {
   const { id } = useParams();
@@ -104,41 +116,65 @@ const IssueDetail = () => {
   const getStatusColor = (status) => {
     switch (status) {
       case 'open':
-        return 'bg-red-100 text-red-800 border-red-200';
+        return 'destructive';
       case 'in-progress':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'default';
       case 'resolved':
-        return 'bg-green-100 text-green-800 border-green-200';
+        return 'secondary';
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+        return 'outline';
+    }
+  };
+
+  const getStatusVariant = (status) => {
+    switch (status) {
+      case 'open':
+        return 'destructive';
+      case 'in-progress':
+        return 'default';
+      case 'resolved':
+        return 'secondary';
+      default:
+        return 'outline';
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="text-gray-600 mt-4">Loading issue details...</p>
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center space-y-4"
+        >
+          <Loader2 className="w-12 h-12 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">Loading issue details...</p>
+        </motion.div>
       </div>
     );
   }
 
   if (error && !issue) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Error Loading Issue</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <button
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center space-y-6"
+        >
+          <AlertCircle className="w-16 h-16 text-destructive mx-auto" />
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold">Error Loading Issue</h2>
+            <p className="text-muted-foreground">{error}</p>
+          </div>
+          <Button
             onClick={() => navigate('/dashboard')}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            className="mt-4"
           >
+            <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Dashboard
-          </button>
-        </div>
+          </Button>
+        </motion.div>
       </div>
     );
   }
@@ -149,192 +185,307 @@ const IssueDetail = () => {
   const isAdmin = user.role === 'admin';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="min-h-screen bg-background"
+    >
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex items-center">
-            <button
+      <div className="border-b bg-card">
+        <div className="max-w-6xl mx-auto px-4 py-6">
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => navigate('/dashboard')}
-              className="mr-4 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="shrink-0"
             >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <h1 className="text-2xl font-bold text-gray-900">Issue Details</h1>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold">Issue Details</h1>
+              <p className="text-muted-foreground">View and manage community-reported issues</p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Button variant="outline" size="sm">
+                <Share2 className="w-4 h-4 mr-2" />
+                Share
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-6">
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
-            {error}
-          </div>
-        )}
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mb-6"
+            >
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Issue Header */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div className="flex justify-between items-start mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">{issue.title}</h2>
-                <div className={`px-3 py-1 rounded-full text-sm font-medium border flex items-center space-x-2 ${getStatusColor(issue.status)}`}>
-                  {getStatusIcon(issue.status)}
-                  <span className="capitalize">{issue.status}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-6 text-sm text-gray-600 mb-4">
-                <div className="flex items-center space-x-1">
-                  <User className="w-4 h-4" />
-                  <span>Reported by {issue.reporter.name}</span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <Calendar className="w-4 h-4" />
-                  <span>{new Date(issue.createdAt).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <MapPin className="w-4 h-4" />
-                  <span className="capitalize">{issue.category}</span>
-                </div>
-              </div>
-
-              <p className="text-gray-700 leading-relaxed">{issue.description}</p>
-
-              {issue.location.address && (
-                <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-600">
-                    <strong>Address:</strong> {issue.location.address}
-                  </p>
-                </div>
-              )}
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card>
+                <CardHeader>
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="flex-1 space-y-2">
+                      <CardTitle className="text-2xl">{issue.title}</CardTitle>
+                      <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                        <div className="flex items-center space-x-1">
+                          <User className="w-4 h-4" />
+                          <span>Reported by {issue.reporter.name}</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <Calendar className="w-4 h-4" />
+                          <span>{new Date(issue.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <MapPin className="w-4 h-4" />
+                          <span className="capitalize">{issue.category}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <Badge variant={getStatusVariant(issue.status)} className="shrink-0">
+                      {getStatusIcon(issue.status)}
+                      <span className="ml-1 capitalize">{issue.status}</span>
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-foreground leading-relaxed">{issue.description}</p>
+                  
+                  {issue.location.address && (
+                    <div className="p-4 bg-muted rounded-lg">
+                      <div className="flex items-start space-x-2">
+                        <MapPin className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
+                        <div>
+                          <p className="font-medium text-sm">Location</p>
+                          <p className="text-muted-foreground text-sm">{issue.location.address}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
 
             {/* Photos */}
             {issue.photos && issue.photos.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Photos</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {issue.photos.map((photo, index) => (
-                    <img
-                      key={index}
-                      src={photo.path} // Cloudinary URL
-                      alt={`Issue photo ${index + 1}`}
-                      className="w-full h-48 object-cover rounded-lg border border-gray-300"
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Camera className="w-5 h-5" />
+                      <span>Photos ({issue.photos.length})</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {issue.photos.map((photo, index) => (
+                        <motion.img
+                          key={index}
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: 0.1 * index }}
+                          src={photo.path}
+                          alt={`Issue photo ${index + 1}`}
+                          className="w-full h-48 object-cover rounded-lg border bg-muted hover:scale-105 transition-transform cursor-pointer"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
             )}
 
             {/* Map */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Location</h3>
-              <Map
-                issues={[issue]}
-                center={[issue.location.coordinates[1], issue.location.coordinates[0]]}
-                zoom={16}
-                height="300px"
-              />
-              <div className="mt-3 text-sm text-gray-600">
-                <p>
-                  <strong>Coordinates:</strong> {issue.location.coordinates[1].toFixed(6)}, {issue.location.coordinates[0].toFixed(6)}
-                </p>
-              </div>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Globe className="w-5 h-5" />
+                    <span>Location Map</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="rounded-lg overflow-hidden border">
+                    <Map
+                      issues={[issue]}
+                      center={[issue.location.coordinates[1], issue.location.coordinates[0]]}
+                      zoom={16}
+                      height="300px"
+                    />
+                  </div>
+                  <div className="mt-4 p-3 bg-muted rounded-lg">
+                    <p className="text-sm text-muted-foreground">
+                      <strong>Coordinates:</strong> {issue.location.coordinates[1].toFixed(6)}, {issue.location.coordinates[0].toFixed(6)}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
 
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Upvote Section */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Community Support</h3>
-              
-              <button
-                onClick={handleUpvote}
-                disabled={updating}
-                className={`w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-colors ${
-                  hasUpvoted
-                    ? 'bg-blue-600 text-white hover:bg-blue-700'
-                    : 'bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100'
-                }`}
-              >
-                <TrendingUp className="w-5 h-5" />
-                <span>{hasUpvoted ? 'Upvoted' : 'Upvote'}</span>
-              </button>
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Heart className="w-5 h-5" />
+                    <span>Community Support</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Button
+                    onClick={handleUpvote}
+                    disabled={updating}
+                    variant={hasUpvoted ? "default" : "outline"}
+                    className={`w-full ${hasUpvoted ? 'bg-gradient-to-r from-primary to-blue-600' : ''}`}
+                  >
+                    {updating ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <ThumbsUp className={`w-4 h-4 mr-2 ${hasUpvoted ? 'fill-current' : ''}`} />
+                    )}
+                    {hasUpvoted ? 'Upvoted' : 'Upvote Issue'}
+                  </Button>
 
-              <p className="text-center text-gray-600 mt-3">
-                <strong>{issue.upvoteCount}</strong> {issue.upvoteCount === 1 ? 'person' : 'people'} support this issue
-              </p>
-            </div>
+                  <div className="text-center p-4 bg-muted rounded-lg">
+                    <p className="text-2xl font-bold text-primary">{issue.upvoteCount}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {issue.upvoteCount === 1 ? 'person supports' : 'people support'} this issue
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
 
             {/* Admin Controls */}
             {isAdmin && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Admin Controls</h3>
-                
-                <div className="space-y-3">
-                  <button
-                    onClick={() => handleStatusUpdate('in-progress')}
-                    disabled={updating || issue.status === 'in-progress'}
-                    className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Mark In Progress
-                  </button>
-                  
-                  <button
-                    onClick={() => handleStatusUpdate('resolved')}
-                    disabled={updating || issue.status === 'resolved'}
-                    className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Mark Resolved
-                  </button>
-                  
-                  <button
-                    onClick={() => handleStatusUpdate('open')}
-                    disabled={updating || issue.status === 'open'}
-                    className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Reopen Issue
-                  </button>
-                </div>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Settings className="w-5 h-5" />
+                      <span>Admin Controls</span>
+                    </CardTitle>
+                    <CardDescription>
+                      Manage issue status and resolution
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <Button
+                      onClick={() => handleStatusUpdate('in-progress')}
+                      disabled={updating || issue.status === 'in-progress'}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      <Clock className="w-4 h-4 mr-2" />
+                      Mark In Progress
+                    </Button>
+                    
+                    <Button
+                      onClick={() => handleStatusUpdate('resolved')}
+                      disabled={updating || issue.status === 'resolved'}
+                      variant="outline"
+                      className="w-full bg-green-50 hover:bg-green-100 text-green-700"
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Mark Resolved
+                    </Button>
+                    
+                    <Button
+                      onClick={() => handleStatusUpdate('open')}
+                      disabled={updating || issue.status === 'open'}
+                      variant="outline"
+                      className="w-full bg-red-50 hover:bg-red-100 text-red-700"
+                    >
+                      <AlertCircle className="w-4 h-4 mr-2" />
+                      Reopen Issue
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
             )}
 
             {/* Issue Info */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Issue Information</h3>
-              
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Issue ID:</span>
-                  <span className="font-mono text-gray-900">{issue._id.slice(-8)}</span>
-                </div>
-                
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Category:</span>
-                  <span className="capitalize text-gray-900">{issue.category}</span>
-                </div>
-                
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Created:</span>
-                  <span className="text-gray-900">{new Date(issue.createdAt).toLocaleDateString()}</span>
-                </div>
-                
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Last Updated:</span>
-                  <span className="text-gray-900">{new Date(issue.updatedAt).toLocaleDateString()}</span>
-                </div>
-              </div>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle>Issue Information</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Issue ID:</span>
+                      <Badge variant="outline" className="font-mono">{issue._id.slice(-8)}</Badge>
+                    </div>
+                    
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Category:</span>
+                      <Badge variant="secondary" className="capitalize">{issue.category}</Badge>
+                    </div>
+                    
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Created:</span>
+                      <span className="font-medium">{new Date(issue.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Last Updated:</span>
+                      <span className="font-medium">{new Date(issue.updatedAt).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
