@@ -120,7 +120,8 @@ const Dashboard = () => {
               <div className="flex items-center space-x-2">
                 <MapPin className="h-6 w-6 text-primary" />
                 <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                  FixMyCity
+                  NagarConnect
+                  
                 </span>
               </div>
               <Badge variant="secondary">Dashboard</Badge>
