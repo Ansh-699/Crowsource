@@ -83,10 +83,10 @@ export function HeroScene() {
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="text-center text-white">
           <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Civic Report
+            {/* Civic Report */}
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Empowering communities through technology. Report, track, and resolve civic issues together.
+            {/* Empowering communities through technology. Report, track, and resolve civic issues together. */}
           </p>
         </div>
       </div>

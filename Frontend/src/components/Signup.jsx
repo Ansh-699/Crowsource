@@ -128,7 +128,7 @@ const Signup = () => {
               <div className="flex items-center space-x-2">
                 <MapPin className="h-8 w-8 text-primary" />
                 <span className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                  FixMyCity
+                  NagarConnect
                 </span>
               </div>
             </div>
@@ -254,7 +254,7 @@ const Signup = () => {
             <div className="flex items-center space-x-2">
               <MapPin className="h-8 w-8 text-primary" />
               <span className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                FixMyCity
+                NagarConnect
               </span>
             </div>
           </div>

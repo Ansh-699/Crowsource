@@ -144,69 +144,80 @@ const HomeNew = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20">
       {/* Header */}
-      <header className="relative z-10 flex items-center justify-between p-6 max-w-7xl mx-auto">
-        <div className="flex items-center space-x-2">
-          <MapPin className="h-8 w-8 text-primary" />
-          <span className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-            FixMyCity
-          </span>
-        </div>
-        <div className="flex items-center space-x-4">
-          <ThemeToggle />
-          <Button variant="outline" asChild>
-            <Link to="/login">Sign In</Link>
-          </Button>
-          <Button asChild>
-            <Link to="/signup">Get Started</Link>
-          </Button>
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/10 backdrop-blur-xl border-b border-white/20 shadow-lg">
+        <div className="flex items-center justify-between p-6 max-w-7xl mx-auto">
+          <div className="flex items-center space-x-2">
+            <MapPin className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold text-black dark:text-white drop-shadow-sm">
+              NagarConnect
+            </span>
+          </div>
+          <div className="flex items-center space-x-4">
+            <div className="backdrop-blur-sm bg-white/10 rounded-full p-1">
+              <ThemeToggle />
+            </div>
+            <Button variant="outline" className="backdrop-blur-sm bg-white/10 border-white/30 hover:bg-white/20" asChild>
+              <Link to="/login">Sign In</Link>
+            </Button>
+            <Button className="backdrop-blur-sm shadow-lg" asChild>
+              <Link to="/signup">Get Started</Link>
+            </Button>
+          </div>
         </div>
       </header>
 
       {/* Hero Section with 3D Scene */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <Suspense fallback={
-          <div className="w-full h-screen bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-lg text-muted-foreground">Loading experience...</p>
-            </div>
-          </div>
-        }>
-          <HeroScene />
-        </Suspense>
-        
-        <div className="absolute inset-0 flex items-center justify-center z-10">
-          <div className="text-center max-w-4xl mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">
-                FixMyCity
-              </h1>
-              <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                Empowering communities through technology. Report, track, and resolve civic issues together in a transparent, efficient way.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button size="lg" className="text-lg px-8 py-3" asChild>
-                  <Link to="/signup" className="flex items-center space-x-2">
-                    <span>Start Reporting</span>
-                    <ArrowRight className="w-5 h-5" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="text-lg px-8 py-3" asChild>
-                  <Link to="/login">Sign In</Link>
-                </Button>
+      <section className="relative h-screen flex items-center justify-center overflow-hidden pt-20">
+        {/* Enhanced 3D Background Scene with gradient blur */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-black/20 via-transparent to-black/30 backdrop-blur-sm"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+          <Suspense fallback={
+            <div className="w-full h-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center backdrop-blur-sm">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-lg text-muted-foreground">Loading experience...</p>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          }>
+            <div className="filter blur-[3px] scale-105">
+              <HeroScene />
+            </div>
+          </Suspense>
+        </div>
+        
+        {/* Hero Content without border container */}
+        <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h1 className="text-6xl md:text-8xl font-bold mb-6 text-black drop-shadow-2xl">
+              NagarConnect
+            </h1>
+            <p className="text-xl md:text-2xl text-white/95 mb-8 max-w-2xl mx-auto drop-shadow-lg font-medium backdrop-blur-sm bg-black/20 rounded-xl p-4">
+              Empowering communities through technology. Report, track, and resolve civic issues together in a transparent, efficient way.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Button size="lg" className="text-lg px-8 py-3 shadow-lg backdrop-blur-sm" asChild>
+                <Link to="/signup" className="flex items-center space-x-2">
+                  <span>Start Reporting</span>
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="text-lg px-8 py-3 shadow-lg bg-white/20 backdrop-blur-md border-white/30" asChild>
+                <Link to="/login">Sign In</Link>
+              </Button>
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Stats Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-6">
+      <section className="py-20 relative">
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/40 via-purple-50/30 to-cyan-50/40 dark:from-blue-950/30 dark:to-purple-950/30 backdrop-blur-md"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -214,20 +225,18 @@ const HomeNew = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl font-bold mb-4">Community Impact</h2>
-            <p className="text-xl text-muted-foreground">See how our platform is making a real difference</p>
+            <h2 className="text-4xl font-bold mb-4 text-black dark:text-white drop-shadow-lg bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Community Impact</h2>
+            <p className="text-xl text-black/80 dark:text-white/80 backdrop-blur-sm bg-white/10 rounded-lg p-3 inline-block">See how our platform is making a real difference</p>
           </motion.div>
           
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
               {[...Array(4)].map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-12 bg-muted rounded mb-4"></div>
-                    <div className="h-8 bg-muted rounded mb-2"></div>
-                    <div className="h-4 bg-muted rounded"></div>
-                  </CardContent>
-                </Card>
+                <div key={i} className="bg-white/10 backdrop-blur-xl rounded-2xl p-6 animate-pulse shadow-xl">
+                  <div className="h-12 bg-white/30 rounded mb-4"></div>
+                  <div className="h-8 bg-white/30 rounded mb-2"></div>
+                  <div className="h-4 bg-white/30 rounded"></div>
+                </div>
               ))}
             </div>
           ) : (
@@ -245,13 +254,11 @@ const HomeNew = () => {
                 { icon: Users, label: "Active Users", value: stats.activeUsers, color: "text-purple-600" }
               ].map((stat, index) => (
                 <motion.div key={index} variants={itemVariants}>
-                  <Card className="hover:shadow-lg transition-shadow duration-300 border-0 bg-background/60 backdrop-blur">
-                    <CardContent className="p-6 text-center">
-                      <stat.icon className={`w-12 h-12 mx-auto mb-4 ${stat.color}`} />
-                      <h3 className="text-3xl font-bold mb-2">{stat.value.toLocaleString()}</h3>
-                      <p className="text-muted-foreground">{stat.label}</p>
-                    </CardContent>
-                  </Card>
+                  <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl hover:from-white/30 hover:to-white/20 transition-all duration-300 hover:scale-105 p-6 text-center">
+                    <stat.icon className={`w-12 h-12 mx-auto mb-4 ${stat.color} drop-shadow-sm`} />
+                    <h3 className="text-3xl font-bold mb-2 text-black dark:text-white">{stat.value.toLocaleString()}</h3>
+                    <p className="text-black/70 dark:text-white/70 font-medium">{stat.label}</p>
+                  </div>
                 </motion.div>
               ))}
             </motion.div>
@@ -260,8 +267,9 @@ const HomeNew = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-6">
+      <section className="py-20 relative">
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-50/40 via-blue-50/30 to-cyan-50/40 dark:from-purple-950/30 dark:to-blue-950/30 backdrop-blur-md"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -269,8 +277,8 @@ const HomeNew = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl font-bold mb-4">Powerful Features</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <h2 className="text-4xl font-bold mb-4 text-black dark:text-white drop-shadow-lg bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">Powerful Features</h2>
+            <p className="text-xl text-black/80 dark:text-white/80 max-w-2xl mx-auto backdrop-blur-sm bg-white/10 rounded-lg p-3">
               Everything you need to create positive change in your community
             </p>
           </motion.div>
@@ -284,19 +292,15 @@ const HomeNew = () => {
           >
             {features.map((feature, index) => (
               <motion.div key={index} variants={itemVariants}>
-                <Card className="h-full hover:shadow-xl transition-all duration-300 group border-0 bg-background/60 backdrop-blur">
-                  <CardHeader>
-                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${feature.gradient} p-4 mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                      <feature.icon className="w-8 h-8 text-white" />
-                    </div>
-                    <CardTitle className="text-xl">{feature.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-base leading-relaxed">
-                      {feature.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
+                <div className="h-full bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl hover:from-white/30 hover:to-white/20 transition-all duration-300 group hover:scale-105 p-6">
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${feature.gradient} p-4 mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                    <feature.icon className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-3 text-black dark:text-white">{feature.title}</h3>
+                  <p className="text-base leading-relaxed text-black/70 dark:text-white/70">
+                    {feature.description}
+                  </p>
+                </div>
               </motion.div>
             ))}
           </motion.div>
@@ -304,8 +308,9 @@ const HomeNew = () => {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-6">
+      <section className="py-20 relative">
+        <div className="absolute inset-0 bg-gradient-to-br from-green-50/40 via-blue-50/30 to-teal-50/40 dark:from-green-950/30 dark:to-blue-950/30 backdrop-blur-md"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -313,8 +318,8 @@ const HomeNew = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl font-bold mb-4">What People Say</h2>
-            <p className="text-xl text-muted-foreground">Trusted by communities worldwide</p>
+            <h2 className="text-4xl font-bold mb-4 text-black dark:text-white drop-shadow-lg bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">What People Say</h2>
+            <p className="text-xl text-black/80 dark:text-white/80 backdrop-blur-sm bg-white/10 rounded-lg p-3 inline-block">Trusted by communities worldwide</p>
           </motion.div>
 
           <motion.div
@@ -326,25 +331,23 @@ const HomeNew = () => {
           >
             {testimonials.map((testimonial, index) => (
               <motion.div key={index} variants={itemVariants}>
-                <Card className="h-full border-0 bg-background/60 backdrop-blur">
-                  <CardContent className="p-6">
-                    <div className="flex items-center mb-4">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold text-lg mr-4">
-                        {testimonial.avatar}
-                      </div>
-                      <div>
-                        <h4 className="font-semibold">{testimonial.name}</h4>
-                        <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                      </div>
+                <div className="h-full bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl hover:from-white/30 hover:to-white/20 transition-all duration-300 hover:scale-105 p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-bold text-lg mr-4 shadow-lg">
+                      {testimonial.avatar}
                     </div>
-                    <p className="text-muted-foreground italic">"{testimonial.content}"</p>
-                    <div className="flex mt-4">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                      ))}
+                    <div>
+                      <h4 className="font-semibold text-black dark:text-white">{testimonial.name}</h4>
+                      <p className="text-sm text-black/60 dark:text-white/60">{testimonial.role}</p>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                  <p className="text-black/70 dark:text-white/70 italic mb-4">"{testimonial.content}"</p>
+                  <div className="flex">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                </div>
               </motion.div>
             ))}
           </motion.div>
@@ -353,29 +356,29 @@ const HomeNew = () => {
 
       {/* CTA Section */}
       <section className="py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent"></div>
-        <div className="max-w-4xl mx-auto text-center px-6 relative">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-primary/20 to-transparent backdrop-blur-md"></div>
+        <div className="max-w-4xl mx-auto text-center px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="text-5xl font-bold mb-6 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+            <h2 className="text-5xl font-bold mb-6 text-black dark:text-white drop-shadow-lg bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               Ready to Make a Difference?
             </h2>
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <p className="text-xl text-black/80 dark:text-white/80 mb-8 max-w-2xl mx-auto backdrop-blur-sm bg-white/10 rounded-lg p-4">
               Join thousands of citizens working together to improve their communities through technology and transparency.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button size="lg" className="text-lg px-8 py-3" asChild>
+              <Button size="lg" className="text-lg px-8 py-3 shadow-lg backdrop-blur-sm" asChild>
                 <Link to="/signup" className="flex items-center space-x-2">
                   <span>Create Account</span>
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="text-lg px-8 py-3" asChild>
+              <Button size="lg" variant="outline" className="text-lg px-8 py-3 bg-white/20 backdrop-blur-md border-white/30 hover:bg-white/30 shadow-lg" asChild>
                 <Link to="/login">Sign In</Link>
               </Button>
             </div>
@@ -390,7 +393,7 @@ const HomeNew = () => {
             <div className="space-y-4">
               <div className="flex items-center space-x-2">
                 <MapPin className="h-6 w-6 text-primary" />
-                <span className="font-bold text-lg">FixMyCity</span>
+                <span className="font-bold text-lg text-foreground">FixMyCity</span>
               </div>
               <p className="text-muted-foreground">
                 Empowering communities through technology and transparency.
